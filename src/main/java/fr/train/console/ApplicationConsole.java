@@ -71,7 +71,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else if (utilisateur.getRole() == Role.CLIENT) {
-                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  10. Plan des places  11. Modifier mon profil  12. Modifier mon mot de passe  13. Rejoindre la liste d'attente  14. Mes paiements  15. Rembourser un paiement  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  10. Plan des places  11. Modifier mon profil  12. Modifier mon mot de passe  13. Rejoindre la liste d'attente  14. Mes paiements  15. Rembourser un paiement  16. Mes listes d'attente  17. Quitter une liste d'attente  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -91,6 +91,8 @@ public final class ApplicationConsole {
                             case "13" -> rejoindreAttente();
                             case "14" -> afficherPaiements();
                             case "15" -> rembourserPaiement();
+                            case "16" -> afficherAttentes();
+                            case "17" -> quitterAttente();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -310,13 +312,30 @@ public final class ApplicationConsole {
 
     private void rejoindreAttente() {
         Voyage voyage = demanderVoyage();
-        ClasseVoyage classe = switch (lire("Classe (1 : première, 2 : deuxième) : ")) {
+        reservations.rejoindreAttente(utilisateur.getIdentifiant(), voyage, lireClasse());
+        sortie.println("Inscription sur la liste d'attente effectuée.");
+    }
+
+    private ClasseVoyage lireClasse() {
+        return switch (lire("Classe (1 : première, 2 : deuxième) : ")) {
             case "1" -> ClasseVoyage.PREMIERE_CLASSE;
             case "2" -> ClasseVoyage.DEUXIEME_CLASSE;
             default -> throw new IllegalArgumentException("Classe invalide.");
         };
-        reservations.rejoindreAttente(utilisateur.getIdentifiant(), voyage, classe);
-        sortie.println("Inscription sur la liste d'attente effectuée.");
+    }
+
+    private void afficherAttentes() {
+        List<ReservationService.InscriptionAttente> inscriptions = reservations.inscriptionsAttente(utilisateur.getIdentifiant());
+        if (inscriptions.isEmpty()) sortie.println("Aucune inscription en liste d'attente.");
+        for (ReservationService.InscriptionAttente inscription : inscriptions) {
+            sortie.println("Voyage " + inscription.voyageId() + " | " + inscription.classe());
+        }
+    }
+
+    private void quitterAttente() {
+        String voyageId = lire("Identifiant du voyage : ");
+        reservations.quitterAttente(utilisateur.getIdentifiant(), voyageId, lireClasse());
+        sortie.println("Inscription en liste d'attente supprimée.");
     }
 
     private void reserver() {

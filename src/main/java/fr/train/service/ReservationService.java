@@ -19,6 +19,9 @@ public final class ReservationService {
     private final Duration delai;
     private final Queue<Attente> file = new ArrayDeque<>();
 
+    /** Informations visibles par le client sur ses propres inscriptions. */
+    public record InscriptionAttente(String voyageId, ClasseVoyage classe) { }
+
     private static final class Attente {
         private final String client;
         private final Voyage voyage;
@@ -135,6 +138,41 @@ public final class ReservationService {
             }
         }
         file.add(new Attente(client, voyage, classe));
+    }
+
+    public synchronized List<InscriptionAttente> inscriptionsAttente(String client) {
+        verifierIdentifiantClient(client);
+        expirer();
+        List<InscriptionAttente> resultat = new ArrayList<>();
+        for (Attente entree : file) {
+            if (entree.client.equals(client)) {
+                resultat.add(new InscriptionAttente(entree.voyage.getIdentifiant(), entree.classe));
+            }
+        }
+        return List.copyOf(resultat);
+    }
+
+    /** Retire uniquement l'inscription correspondant au client, voyage et classe. */
+    public synchronized void quitterAttente(String client, String voyageId, ClasseVoyage classe) {
+        verifierIdentifiantClient(client);
+        if (voyageId == null || voyageId.isBlank() || classe == null) {
+            throw new IllegalArgumentException("Voyage et classe obligatoires.");
+        }
+        expirer();
+        Iterator<Attente> iterateur = file.iterator();
+        while (iterateur.hasNext()) {
+            Attente entree = iterateur.next();
+            if (entree.client.equals(client) && entree.voyage.getIdentifiant().equals(voyageId)
+                    && entree.classe == classe) {
+                iterateur.remove();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Inscription en attente introuvable.");
+    }
+
+    private void verifierIdentifiantClient(String client) {
+        if (client == null || client.isBlank()) throw new IllegalArgumentException("Client obligatoire.");
     }
 
     private void attribuerAttente(Voyage voyage, int wagonNumero, int numeroPlace) {

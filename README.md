@@ -23,7 +23,7 @@ java -cp out fr.train.console.ApplicationConsole
 
 Le compte administrateur fictif est `admin@example.test`, mot de passe `demo1234`. Créez un compte client depuis le menu pour réserver. La recherche accepte des filtres facultatifs ; choisissez une classe pour filtrer ou trier par prix. Les billets confirmés peuvent être exportés en TXT. Une réservation payée peut changer de place seulement si son tarif reste identique. Les paiements et remboursements sont fictifs ; le résultat du paiement est choisi pendant la simulation. Le remboursement ne modifie pas la réservation. Aucune donnée ne survit à la fermeture.
 
-L'administrateur peut gérer les gares, ajouter des trajets et des trains, puis programmer des voyages. Le client peut rejoindre la liste d'attente pour une classe complète, consulter ses paiements et simuler un remboursement. Ces fonctions restent limitées au fonctionnement en mémoire ; la persistance et certaines fonctions administrateur restent à développer.
+L'administrateur peut gérer les gares, ajouter des trajets et des trains, puis programmer des voyages. Le client peut rejoindre la liste d'attente pour une classe complète, consulter ses inscriptions et s'en retirer, consulter ses paiements et simuler un remboursement. Ces fonctions restent limitées au fonctionnement en mémoire ; la persistance et certaines fonctions administrateur restent à développer.
 
 Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
 

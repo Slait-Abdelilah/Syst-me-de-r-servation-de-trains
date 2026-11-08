@@ -55,10 +55,14 @@ public final class TestConsole {
         if (!attente.contains("Une place est encore disponible")) throw new AssertionError("Liste d'attente : " + attente);
         StringBuilder complet = new StringBuilder("2\nClient\nclient@example.test\nclient1234\n3\nclient@example.test\nclient1234\n");
         for (int place = 1; place <= 20; place++) complet.append("2\nV1\n1\n").append(place).append('\n');
-        complet.append("13\nV1\n2\n13\nV1\n2\n0\n0\n");
+        complet.append("13\nV1\n2\n13\nV1\n2\n16\n17\nV1\n2\n16\n17\nV1\n2\n0\n0\n");
         String file = executer(complet.toString());
         if (!file.contains("Inscription sur la liste d'attente effectuée") || !file.contains("déjà inscrit dans cette file")) {
             throw new AssertionError("Inscription en attente : " + file);
+        }
+        for (String attendu : new String[] {"Voyage V1 | DEUXIEME_CLASSE", "Inscription en liste d'attente supprimée.",
+                "Aucune inscription en liste d'attente.", "Inscription en attente introuvable."}) {
+            if (!file.contains(attendu)) throw new AssertionError("Gestion de l'attente : " + attendu + "\n" + file);
         }
         System.out.println("Tests de la console : réussis.");
     }

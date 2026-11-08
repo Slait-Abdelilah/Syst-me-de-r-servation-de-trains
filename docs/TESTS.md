@@ -27,3 +27,5 @@ La suite `TestReseau` vérifie les droits administrateur, l'unicité des identif
 Les tests vérifient aussi le plan des places avant et après réservation, annulation et modification, la séparation des disponibilités par voyage, la modification du profil, le refus d'un ancien mot de passe incorrect et la reconnexion avec les nouveaux identifiants.
 
 La console est également testée pour la gestion des gares, trajets et trains, la programmation d'un voyage et les conflits d'horaires, ainsi que l'inscription en liste d'attente pour une classe complète. Le service de paiement est testé séparément pour les refus et les remboursements ; ces opérations ne sont pas encore couvertes de bout en bout depuis la console.
+
+La consultation et le retrait des inscriptions en attente sont testés au niveau du service et de la console : absence d'inscription, retrait répété, séparation des listes et conservation de l'ordre FIFO des autres clients.

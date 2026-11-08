@@ -2,6 +2,7 @@ import fr.train.model.*;
 import fr.train.service.ReservationService;
 import java.math.BigDecimal;
 import java.time.*;
+import java.util.List;
 
 public final class TestAttente {
     public static void main(String[] args) {
@@ -25,6 +26,28 @@ public final class TestAttente {
         }
         service.annuler("suivant", suivante);
         if (!service.getReservations().get(2).getClientId().equals("dernier")) throw new AssertionError("Second client");
+        ReservationService retrait = new ReservationService(horloge, Duration.ofMinutes(15));
+        Reservation initiale = retrait.reserver("titulaire", voyage, 1, 1);
+        retrait.rejoindreAttente("alice", voyage, ClasseVoyage.DEUXIEME_CLASSE);
+        retrait.rejoindreAttente("bob", voyage, ClasseVoyage.DEUXIEME_CLASSE);
+        retrait.rejoindreAttente("chloe", voyage, ClasseVoyage.DEUXIEME_CLASSE);
+        if (!retrait.inscriptionsAttente("bob").equals(List.of(new ReservationService.InscriptionAttente("V", ClasseVoyage.DEUXIEME_CLASSE)))) throw new AssertionError("Liste personnelle");
+        if (!retrait.inscriptionsAttente("autre").isEmpty()) throw new AssertionError("Inscriptions d'autrui visibles");
+        try {
+            retrait.quitterAttente("autre", "V", ClasseVoyage.DEUXIEME_CLASSE);
+            throw new AssertionError("Retrait d'une inscription absente accepté");
+        } catch (IllegalArgumentException attendu) { }
+        retrait.quitterAttente("bob", "V", ClasseVoyage.DEUXIEME_CLASSE);
+        if (!retrait.inscriptionsAttente("bob").isEmpty()) throw new AssertionError("Inscription encore présente");
+        retrait.annuler("titulaire", initiale);
+        Reservation attribuee = retrait.getReservations().get(1);
+        if (!attribuee.getClientId().equals("alice") || !retrait.inscriptionsAttente("alice").isEmpty()) throw new AssertionError("Ordre après retrait");
+        retrait.annuler("alice", attribuee);
+        if (!retrait.getReservations().get(2).getClientId().equals("chloe")) throw new AssertionError("Ordre des inscriptions restantes");
+        try {
+            retrait.quitterAttente("bob", "V", ClasseVoyage.DEUXIEME_CLASSE);
+            throw new AssertionError("Second retrait accepté");
+        } catch (IllegalArgumentException attendu) { }
         System.out.println("Tests de la liste d'attente : réussis.");
     }
 }
