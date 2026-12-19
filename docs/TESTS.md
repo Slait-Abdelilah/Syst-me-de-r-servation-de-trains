@@ -1,0 +1,13 @@
+# Tests
+
+Les tests sont exécutables avec Java 21 et ne nécessitent aucune bibliothèque externe. Le projet est en cours de développement : les scénarios non indiqués comme exécutés ci-dessous ne sont pas encore couverts.
+
+## Exécution observée
+
+Le 19 décembre 2026, la compilation de tous les fichiers Java présents puis l'exécution de `TestReservations` ont réussi (code de sortie 0). La suite vérifie une capacité de 50 places, l'occupation d'une place, la conservation de la place initiale lors d'une modification refusée, le contrôle du propriétaire, la double annulation, une modification réussie et deux demandes concurrentes pour une place unique.
+
+Les suites `TestUtilisateurs`, `TestVoyages`, `TestFichiers`, `TestPaiements` et `TestAttente` ont également été exécutées avec un code de sortie 0. Elles couvrent notamment l'unicité des e-mails, PBKDF2, les droits de programmation, les conflits d'horaires, le filtre de prix, la lecture et l'écriture UTF-8, le paiement fictif, le remboursement unique et l'ordre de la liste d'attente en mémoire.
+
+## Non encore exécuté
+
+La persistance intégrée des objets et le rechargement après redémarrage, les statistiques complètes, la saisie console, les billets et les autres scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
