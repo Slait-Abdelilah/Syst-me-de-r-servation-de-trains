@@ -63,6 +63,10 @@ public final class ReservationService {
         }
         Wagon choisi = verifierPlace(reservation.getVoyage(), wagon, place);
         if (occupee(reservation.getVoyage(), wagon, place, reservation)) throw new IllegalStateException("Cette place est déjà réservée.");
+        if (reservation.getStatut() == StatutReservation.CONFIRMEE
+                && reservation.getPrix().compareTo(reservation.getVoyage().prix(choisi.getClasse())) != 0) {
+            throw new IllegalStateException("Une réservation payée ne peut pas changer de tarif.");
+        }
         // On ne modifie l'ancienne place qu'après tous les contrôles.
         int ancienWagon = reservation.getNumeroWagon();
         int anciennePlace = reservation.getNumeroPlace();

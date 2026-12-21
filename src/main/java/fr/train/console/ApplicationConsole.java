@@ -8,6 +8,11 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.nio.file.Path;
+import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
@@ -52,7 +57,7 @@ public final class ApplicationConsole {
         try {
             while (true) {
                 if (utilisateur == null) {
-                    sortie.println("\n1. Voyages  2. Inscription  3. Connexion  0. Quitter");
+                    sortie.println("\n1. Voyages  2. Inscription  3. Connexion  4. Rechercher  0. Quitter");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) break;
                     essayer(() -> {
@@ -60,11 +65,12 @@ public final class ApplicationConsole {
                             case "1" -> afficherVoyages();
                             case "2" -> inscription();
                             case "3" -> connexion();
+                            case "4" -> rechercherVoyages();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
                 } else if (utilisateur.getRole() == Role.CLIENT) {
-                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -75,6 +81,9 @@ public final class ApplicationConsole {
                             case "4" -> payer();
                             case "5" -> billet();
                             case "6" -> annuler();
+                            case "7" -> rechercherVoyages();
+                            case "8" -> modifierReservation();
+                            case "9" -> exporterBillet();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -126,6 +135,48 @@ public final class ApplicationConsole {
         }
     }
 
+    private void rechercherVoyages() {
+        String depart = facultatif(lire("Gare de départ (identifiant, vide pour toutes) : "));
+        String arrivee = facultatif(lire("Gare d'arrivée (identifiant, vide pour toutes) : "));
+        String texteDate = lire("Date (AAAA-MM-JJ, vide pour toutes) : ");
+        LocalDate date = texteDate.isEmpty() ? null : LocalDate.parse(texteDate);
+        String choixClasse = lire("Classe (1 : première, 2 : deuxième, vide : toutes) : ");
+        ClasseVoyage classe = switch (choixClasse) {
+            case "" -> null;
+            case "1" -> ClasseVoyage.PREMIERE_CLASSE;
+            case "2" -> ClasseVoyage.DEUXIEME_CLASSE;
+            default -> throw new IllegalArgumentException("Classe invalide.");
+        };
+        String textePrix = lire("Prix maximum en MAD (vide : sans limite) : ");
+        BigDecimal maximum = textePrix.isEmpty() ? null : new BigDecimal(textePrix);
+        if (maximum != null && (maximum.signum() < 0 || classe == null)) {
+            throw new IllegalArgumentException("Prix positif ou nul et classe obligatoires pour filtrer par prix.");
+        }
+        String texteHeure = lire("Heure de départ minimale (HH:MM, vide : sans limite) : ");
+        LocalTime heure = texteHeure.isEmpty() ? null : LocalTime.parse(texteHeure);
+        String tri = lire("Tri (1 : départ, 2 : durée, 3 : prix) : ");
+        Comparator<Voyage> ordre = switch (tri) {
+            case "", "1" -> Comparator.comparing(Voyage::getDepart);
+            case "2" -> Comparator.comparing(Voyage::getDuree).thenComparing(Voyage::getDepart);
+            case "3" -> {
+                if (classe == null) throw new IllegalArgumentException("Choisissez une classe pour trier par prix.");
+                yield Comparator.comparing((Voyage v) -> v.prix(classe)).thenComparing(Voyage::getDepart);
+            }
+            default -> throw new IllegalArgumentException("Tri invalide.");
+        };
+        List<Voyage> resultat = voyages.rechercher(depart, arrivee, date, classe, maximum, heure, ordre);
+        if (resultat.isEmpty()) { sortie.println("Aucun voyage ne correspond à votre recherche."); return; }
+        sortie.println("Identifiant | Départ | Arrivée | Horaire départ | Horaire arrivée | Prix MAD");
+        for (Voyage v : resultat) {
+            String prix = classe == null ? "1re " + v.prix(ClasseVoyage.PREMIERE_CLASSE) + " / 2e "
+                    + v.prix(ClasseVoyage.DEUXIEME_CLASSE) : v.prix(classe).toString();
+            sortie.println(v.getIdentifiant() + " | " + v.getTrajet().getDepart() + " | " + v.getTrajet().getArrivee()
+                    + " | " + v.getDepart() + " | " + v.getArrivee() + " | " + prix);
+        }
+    }
+
+    private String facultatif(String valeur) { return valeur.isEmpty() ? null : valeur; }
+
     private void reserver() {
         String id = lire("Identifiant du voyage : ");
         Voyage voyage = voyages.lister().stream().filter(v -> v.getIdentifiant().equals(id)).findFirst()
@@ -166,6 +217,25 @@ public final class ApplicationConsole {
     }
 
     private void billet() { sortie.println(billets.afficher(utilisateur.getIdentifiant(), utilisateur.getNom(), demanderReservation())); }
+    private void modifierReservation() {
+        Reservation reservation = demanderReservation();
+        int wagon = Integer.parseInt(lire("Nouveau numéro de wagon : "));
+        int place = Integer.parseInt(lire("Nouveau numéro de place : "));
+        reservations.modifier(utilisateur.getIdentifiant(), reservation, wagon, place);
+        sortie.println("Place modifiée.");
+    }
+    private void exporterBillet() {
+        Reservation reservation = demanderReservation();
+        String nomFichier = lire("Chemin du fichier TXT : ");
+        if (nomFichier.isBlank()) throw new IllegalArgumentException("Chemin obligatoire.");
+        try {
+            billets.exporter(utilisateur.getIdentifiant(), utilisateur.getNom(), reservation, Path.of(nomFichier));
+        } catch (IOException erreur) {
+            sortie.println("Erreur d'export : " + erreur.getMessage());
+            return;
+        }
+        sortie.println("Billet exporté.");
+    }
     private void annuler() {
         reservations.annuler(utilisateur.getIdentifiant(), demanderReservation());
         sortie.println("Réservation annulée.");
@@ -177,7 +247,7 @@ public final class ApplicationConsole {
     }
     private void essayer(Runnable action) {
         try { action.run(); }
-        catch (IllegalArgumentException | IllegalStateException | SecurityException erreur) {
+        catch (IllegalArgumentException | IllegalStateException | SecurityException | java.time.DateTimeException erreur) {
             sortie.println("Erreur : " + erreur.getMessage());
         }
     }

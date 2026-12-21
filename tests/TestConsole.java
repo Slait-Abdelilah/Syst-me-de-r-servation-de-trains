@@ -20,6 +20,12 @@ public final class TestConsole {
         }
         String fin = executer("2\nNom\n");
         if (!fin.contains("Fin de la saisie.") || !fin.contains("Au revoir.")) throw new AssertionError("Fin de saisie");
+        String recherche = executer(String.join("\n", "4", "RAB", "TAN", "2030-01-02", "2", "100", "08:00", "3",
+                "4", "RAB", "TAN", "2030-01-02", "2", "50", "", "1",
+                "4", "", "", "date invalide", "0") + "\n");
+        for (String attendu : new String[] {"Identifiant | Départ", "V1 | Rabat Ville", "Aucun voyage ne correspond", "Erreur :", "Au revoir."}) {
+            if (!recherche.contains(attendu)) throw new AssertionError("Recherche : " + attendu + "\n" + recherche);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 

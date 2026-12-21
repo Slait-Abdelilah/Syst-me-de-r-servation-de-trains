@@ -22,4 +22,4 @@ La suite `TestReseau` vérifie les droits administrateur, l'unicité des identif
 
 ## Console
 
-`TestConsole` vérifie les choix incorrects, l'inscription, la connexion, une saisie numérique invalide, la réservation, le rapport administrateur et la fin de saisie. La confirmation d'un paiement et l'affichage d'un billet dans la console ne sont pas encore couverts par ce test.
+`TestConsole` vérifie les choix incorrects, l'inscription, la connexion, une saisie numérique invalide, la réservation, le rapport administrateur, la recherche filtrée, l'absence de résultat, une date invalide et la fin de saisie. La confirmation d'un paiement, la modification et l'export d'un billet dans la console ne sont pas encore couverts par ce test. `TestPaiements` vérifie qu'une réservation payée ne change pas de tarif lors d'une modification de place.
