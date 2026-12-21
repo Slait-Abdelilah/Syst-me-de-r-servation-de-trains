@@ -10,7 +10,7 @@ Les suites `TestUtilisateurs`, `TestVoyages`, `TestFichiers`, `TestPaiements` et
 
 ## Non encore exécuté
 
-La persistance intégrée des objets et le rechargement après redémarrage, la saisie console, les billets et les autres scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
+La persistance intégrée des objets et le rechargement après redémarrage, les billets et certains scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
 
 ## Statistiques
 
@@ -19,3 +19,7 @@ La suite `TestStatistiques` vérifie les compteurs, les montants encaissés et r
 ## Réseau
 
 La suite `TestReseau` vérifie les droits administrateur, l'unicité des identifiants, la recherche, la modification d'une gare référencée, la suppression interdite d'une gare utilisée et la gestion des trains et trajets. Le réseau reste en mémoire : les identifiants supprimés ne sont pas réutilisés pendant la vie du service, mais ne sont pas encore conservés après redémarrage. La programmation des voyages n'est pas encore reliée au catalogue du réseau.
+
+## Console
+
+`TestConsole` vérifie les choix incorrects, l'inscription, la connexion, une saisie numérique invalide, la réservation, le rapport administrateur et la fin de saisie. La confirmation d'un paiement et l'affichage d'un billet dans la console ne sont pas encore couverts par ce test.

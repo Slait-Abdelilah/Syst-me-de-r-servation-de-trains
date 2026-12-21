@@ -1,0 +1,33 @@
+import fr.train.console.ApplicationConsole;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+
+public final class TestConsole {
+    public static void main(String[] args) {
+        String saisie = String.join("\n", "invalide", "1", "2", "Client", "client@example.test", "client1234",
+                "3", "client@example.test", "client1234", "2", "V1", "texte", "2", "V1", "1", "1",
+                "3", "0", "3", "admin@example.test", "demo1234", "2", "0", "0") + "\n";
+        String resultat = executer(saisie);
+        for (String attendu : new String[] {"Choix invalide.", "Rabat Ville", "Compte créé", "Connecté : Client",
+                "Erreur :", "Réservation créée", "EN_ATTENTE", "Connecté : Administrateur", "Rapport des statistiques",
+                "Réservations : 1", "Au revoir."}) {
+            if (!resultat.contains(attendu)) throw new AssertionError("Manquant : " + attendu + "\n" + resultat);
+        }
+        String fin = executer("2\nNom\n");
+        if (!fin.contains("Fin de la saisie.") || !fin.contains("Au revoir.")) throw new AssertionError("Fin de saisie");
+        System.out.println("Tests de la console : réussis.");
+    }
+
+    private static String executer(String saisie) {
+        ByteArrayOutputStream sortie = new ByteArrayOutputStream();
+        new ApplicationConsole(new ByteArrayInputStream(saisie.getBytes(StandardCharsets.UTF_8)),
+                new PrintStream(sortie, true, StandardCharsets.UTF_8),
+                Clock.fixed(Instant.parse("2030-01-01T12:00:00Z"), ZoneOffset.UTC)).executer();
+        return sortie.toString(StandardCharsets.UTF_8);
+    }
+}
