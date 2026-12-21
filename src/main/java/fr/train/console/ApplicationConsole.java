@@ -71,7 +71,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else if (utilisateur.getRole() == Role.CLIENT) {
-                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  10. Plan des places  11. Modifier mon profil  12. Modifier mon mot de passe  13. Rejoindre la liste d'attente  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  10. Plan des places  11. Modifier mon profil  12. Modifier mon mot de passe  13. Rejoindre la liste d'attente  14. Mes paiements  15. Rembourser un paiement  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -89,6 +89,8 @@ public final class ApplicationConsole {
                             case "11" -> modifierProfil();
                             case "12" -> modifierMotDePasse();
                             case "13" -> rejoindreAttente();
+                            case "14" -> afficherPaiements();
+                            case "15" -> rembourserPaiement();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -350,8 +352,32 @@ public final class ApplicationConsole {
             case "3" -> ModePaiement.PORTEFEUILLE_VIRTUEL;
             default -> throw new IllegalArgumentException("Mode invalide.");
         };
-        paiements.payer(utilisateur.getIdentifiant(), reservation, mode, true);
-        sortie.println("Paiement fictif accepté ; réservation confirmée.");
+        boolean accepte = switch (lire("Résultat simulé (1 : accepté, 2 : refusé) : ")) {
+            case "1" -> true;
+            case "2" -> false;
+            default -> throw new IllegalArgumentException("Résultat invalide.");
+        };
+        Paiement paiement = paiements.payer(utilisateur.getIdentifiant(), reservation, mode, accepte);
+        sortie.println("Paiement fictif " + (accepte ? "accepté ; réservation confirmée." : "refusé ; réservation toujours en attente.")
+                + " Référence : " + paiement.getReference());
+    }
+
+    private void afficherPaiements() {
+        List<Paiement> liste = paiements.lister().stream()
+                .filter(p -> p.getReservation().getClientId().equals(utilisateur.getIdentifiant())).toList();
+        if (liste.isEmpty()) sortie.println("Aucun paiement.");
+        for (Paiement paiement : liste) sortie.println(paiement.getReference() + " | réservation "
+                + paiement.getReservation().getReference() + " | " + paiement.getMode() + " | "
+                + paiement.getMontant() + " MAD | " + paiement.getStatut());
+    }
+
+    private void rembourserPaiement() {
+        String reference = lire("Référence du paiement : ");
+        Paiement paiement = paiements.lister().stream().filter(p -> p.getReference().equals(reference)
+                && p.getReservation().getClientId().equals(utilisateur.getIdentifiant())).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Paiement introuvable."));
+        paiements.rembourser(utilisateur.getIdentifiant(), paiement);
+        sortie.println("Remboursement fictif effectué. La réservation reste inchangée.");
     }
 
     private void billet() { sortie.println(billets.afficher(utilisateur.getIdentifiant(), utilisateur.getNom(), demanderReservation())); }
