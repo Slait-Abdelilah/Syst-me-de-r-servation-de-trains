@@ -15,3 +15,7 @@ La persistance intégrée des objets et le rechargement après redémarrage, la 
 ## Statistiques
 
 La suite `TestStatistiques` vérifie les compteurs, les montants encaissés et remboursés, les recettes nettes, les classements, le taux de remplissage, une capacité nulle, les droits administrateur et l'export UTF-8. Les classements comptent toutes les réservations, y compris annulées ou expirées ; en cas d'égalité, l'identifiant alphabétiquement premier est retenu. Les confirmations correspondent au statut actuel, pas à un historique d'événements. Les rapports utilisent les listes fournies en mémoire et ne sont pas encore intégrés à une interface ni à la persistance.
+
+## Réseau
+
+La suite `TestReseau` vérifie les droits administrateur, l'unicité des identifiants, la recherche, la modification d'une gare référencée, la suppression interdite d'une gare utilisée et la gestion des trains et trajets. Le réseau reste en mémoire : les identifiants supprimés ne sont pas réutilisés pendant la vie du service, mais ne sont pas encore conservés après redémarrage. La programmation des voyages n'est pas encore reliée au catalogue du réseau.

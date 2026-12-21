@@ -1,0 +1,48 @@
+import fr.train.model.*;
+import fr.train.service.*;
+import java.util.List;
+
+public final class TestReseau {
+    public static void main(String[] args) {
+        UtilisateurService comptes = new UtilisateurService();
+        Utilisateur admin = comptes.initialiserAdministrateur("Admin", "admin@example.test", "admin1234".toCharArray());
+        Utilisateur client = comptes.inscrireClient("Client", "client@example.test", "client1234".toCharArray());
+        ReseauService reseau = new ReseauService(comptes);
+        Gare rabat = new Gare("R", "Rabat Ville", "Rabat", "Centre");
+        Gare tanger = new Gare("T", "Tanger Ville", "Tanger", "Centre");
+        echec(SecurityException.class, () -> reseau.ajouterGare(client, rabat));
+        reseau.ajouterGare(admin, rabat);
+        reseau.ajouterGare(admin, tanger);
+        echec(IllegalArgumentException.class, () -> reseau.ajouterGare(admin, new Gare("R", "Autre", "Rabat", "Centre")));
+        Trajet trajet = reseau.ajouterTrajet(admin, "RT", "R", "T");
+        echec(IllegalArgumentException.class, () -> reseau.ajouterTrajet(admin, "RT", "R", "T"));
+        echec(IllegalArgumentException.class, () -> reseau.ajouterTrajet(admin, "RR", "R", "R"));
+        echec(IllegalArgumentException.class, () -> reseau.ajouterTrajet(admin, "RX", "R", "X"));
+        echec(SecurityException.class, () -> reseau.modifierGare(client, "R", "Nouveau", "Rabat", "Centre"));
+        echec(IllegalArgumentException.class, () -> reseau.modifierGare(admin, "R", "", "Rabat", "Centre"));
+        if (!rabat.getNom().equals("Rabat Ville")) throw new AssertionError("Modification invalide appliquée");
+        reseau.modifierGare(admin, "R", "Rabat Agdal", "Rabat", "Agdal");
+        if (!trajet.getDepart().getNom().equals("Rabat Agdal")) throw new AssertionError("Trajet non actualisé");
+        if (!reseau.rechercherGares("rABat").equals(List.of(rabat))) throw new AssertionError("Recherche");
+        echec(IllegalStateException.class, () -> reseau.supprimerGare(admin, "R"));
+        Gare kenitra = new Gare("K", "Kénitra", "Kénitra", "Centre");
+        reseau.ajouterGare(admin, kenitra);
+        reseau.supprimerGare(admin, "K");
+        echec(IllegalArgumentException.class, () -> reseau.ajouterGare(admin, kenitra));
+        Train train = new Train("T1");
+        echec(SecurityException.class, () -> reseau.ajouterTrain(client, train));
+        reseau.ajouterTrain(admin, train);
+        echec(IllegalArgumentException.class, () -> reseau.ajouterTrain(admin, new Train("T1")));
+        if (!reseau.listerTrains().equals(List.of(train)) || !reseau.listerTrajets().equals(List.of(trajet))) throw new AssertionError("Listes");
+        echec(UnsupportedOperationException.class, () -> reseau.listerTrains().clear());
+        System.out.println("Tests du réseau : réussis.");
+    }
+
+    private static void echec(Class<? extends Throwable> type, Runnable action) {
+        try { action.run(); } catch (Throwable erreur) {
+            if (type.isInstance(erreur)) return;
+            throw new AssertionError(erreur);
+        }
+        throw new AssertionError("Exception attendue : " + type.getSimpleName());
+    }
+}
