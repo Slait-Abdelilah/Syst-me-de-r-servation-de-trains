@@ -12,7 +12,7 @@ Depuis la racine du projet avec un JDK 21 installé :
 New-Item -ItemType Directory -Force out | Out-Null
 $sources = @(Get-ChildItem src\main\java, tests -Filter *.java -Recurse | ForEach-Object { $_.FullName })
 javac -encoding UTF-8 -d out $sources
-foreach ($test in @('TestReservations', 'TestUtilisateurs', 'TestVoyages', 'TestFichiers', 'TestPaiements', 'TestAttente')) { java -cp out $test }
+foreach ($test in @('TestReservations', 'TestUtilisateurs', 'TestVoyages', 'TestFichiers', 'TestPaiements', 'TestAttente', 'TestStatistiques')) { java -cp out $test }
 ```
 
 Pour la démonstration indépendante de concurrence :

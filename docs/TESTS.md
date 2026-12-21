@@ -10,4 +10,8 @@ Les suites `TestUtilisateurs`, `TestVoyages`, `TestFichiers`, `TestPaiements` et
 
 ## Non encore exécuté
 
-La persistance intégrée des objets et le rechargement après redémarrage, les statistiques complètes, la saisie console, les billets et les autres scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
+La persistance intégrée des objets et le rechargement après redémarrage, la saisie console, les billets et les autres scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
+
+## Statistiques
+
+La suite `TestStatistiques` vérifie les compteurs, les montants encaissés et remboursés, les recettes nettes, les classements, le taux de remplissage, une capacité nulle, les droits administrateur et l'export UTF-8. Les classements comptent toutes les réservations, y compris annulées ou expirées ; en cas d'égalité, l'identifiant alphabétiquement premier est retenu. Les confirmations correspondent au statut actuel, pas à un historique d'événements. Les rapports utilisent les listes fournies en mémoire et ne sont pas encore intégrés à une interface ni à la persistance.
