@@ -50,6 +50,16 @@ public final class TestConsole {
         for (String attendu : new String[] {"Voyage programmé.", "V2 | Rabat Ville", "déjà un voyage sur cette période"}) {
             if (!programmation.contains(attendu)) throw new AssertionError("Programmation : " + attendu + "\n" + programmation);
         }
+        String attente = executer(String.join("\n", "2", "Client", "client@example.test", "client1234", "3", "client@example.test", "client1234",
+                "13", "V1", "2", "0", "0") + "\n");
+        if (!attente.contains("Une place est encore disponible")) throw new AssertionError("Liste d'attente : " + attente);
+        StringBuilder complet = new StringBuilder("2\nClient\nclient@example.test\nclient1234\n3\nclient@example.test\nclient1234\n");
+        for (int place = 1; place <= 20; place++) complet.append("2\nV1\n1\n").append(place).append('\n');
+        complet.append("13\nV1\n2\n13\nV1\n2\n0\n0\n");
+        String file = executer(complet.toString());
+        if (!file.contains("Inscription sur la liste d'attente effectuée") || !file.contains("déjà inscrit dans cette file")) {
+            throw new AssertionError("Inscription en attente : " + file);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 
