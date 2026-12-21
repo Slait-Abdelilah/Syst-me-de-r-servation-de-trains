@@ -44,6 +44,12 @@ public final class TestConsole {
         for (String attendu : new String[] {"Trajet ajouté.", "TR | Tanger Ville", "Train ajouté.", "REG1 | REGIONAL | EN_SERVICE | 12 places", "Numéro de train déjà utilisé"}) {
             if (!reseau.contains(attendu)) throw new AssertionError("Réseau : " + attendu + "\n" + reseau);
         }
+        String programmation = executer(String.join("\n", "3", "admin@example.test", "demo1234", "11", "V2", "RT", "TGV1",
+                "2030-01-03T09:00", "2030-01-03T11:00", "150", "100", "1", "11", "V3", "RT", "TGV1",
+                "2030-01-03T10:00", "2030-01-03T12:00", "150", "100", "0", "0") + "\n");
+        for (String attendu : new String[] {"Voyage programmé.", "V2 | Rabat Ville", "déjà un voyage sur cette période"}) {
+            if (!programmation.contains(attendu)) throw new AssertionError("Programmation : " + attendu + "\n" + programmation);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 

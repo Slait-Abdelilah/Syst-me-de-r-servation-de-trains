@@ -92,7 +92,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -108,6 +108,7 @@ public final class ApplicationConsole {
                             case "8" -> ajouterTrajet();
                             case "9" -> listerTrains();
                             case "10" -> ajouterTrain();
+                            case "11" -> programmerVoyage();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -249,6 +250,22 @@ public final class ApplicationConsole {
         train.ajouterWagon(new Wagon(1, ClasseVoyage.DEUXIEME_CLASSE, capacite));
         reseau.ajouterTrain(utilisateur, train);
         sortie.println("Train ajouté.");
+    }
+
+    private void programmerVoyage() {
+        String id = lire("Identifiant du voyage : ");
+        String idTrajet = lire("Identifiant du trajet : ");
+        Trajet trajet = reseau.listerTrajets().stream().filter(t -> t.getIdentifiant().equals(idTrajet)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Trajet introuvable."));
+        String numeroTrain = lire("Numéro du train : ");
+        Train train = reseau.listerTrains().stream().filter(t -> t.getNumero().equals(numeroTrain)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Train introuvable."));
+        LocalDateTime depart = LocalDateTime.parse(lire("Départ (AAAA-MM-JJTHH:MM) : "));
+        LocalDateTime arrivee = LocalDateTime.parse(lire("Arrivée (AAAA-MM-JJTHH:MM) : "));
+        BigDecimal prixPremiere = new BigDecimal(lire("Prix première classe : "));
+        BigDecimal prixDeuxieme = new BigDecimal(lire("Prix deuxième classe : "));
+        voyages.programmer(utilisateur, new Voyage(id, trajet, train, depart, arrivee, prixPremiere, prixDeuxieme));
+        sortie.println("Voyage programmé.");
     }
 
     private Voyage demanderVoyage() {
