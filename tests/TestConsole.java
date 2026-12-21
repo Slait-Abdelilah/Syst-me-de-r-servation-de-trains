@@ -39,6 +39,11 @@ public final class TestConsole {
         for (String attendu : new String[] {"Gare ajoutée.", "Gare modifiée.", "K | Kenitra Ville", "utilisée par un trajet", "Gare supprimée.", "Aucune gare trouvée."}) {
             if (!gares.contains(attendu)) throw new AssertionError("Gares : " + attendu + "\n" + gares);
         }
+        String reseau = executer(String.join("\n", "3", "admin@example.test", "demo1234", "8", "TR", "TAN", "RAB", "7",
+                "10", "REG1", "3", "12", "9", "10", "REG1", "3", "12", "0", "0") + "\n");
+        for (String attendu : new String[] {"Trajet ajouté.", "TR | Tanger Ville", "Train ajouté.", "REG1 | REGIONAL | EN_SERVICE | 12 places", "Numéro de train déjà utilisé"}) {
+            if (!reseau.contains(attendu)) throw new AssertionError("Réseau : " + attendu + "\n" + reseau);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 

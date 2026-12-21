@@ -92,7 +92,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -104,6 +104,10 @@ public final class ApplicationConsole {
                             case "4" -> ajouterGare();
                             case "5" -> modifierGare();
                             case "6" -> supprimerGare();
+                            case "7" -> listerTrajets();
+                            case "8" -> ajouterTrajet();
+                            case "9" -> listerTrains();
+                            case "10" -> ajouterTrain();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -212,6 +216,39 @@ public final class ApplicationConsole {
     private void supprimerGare() {
         reseau.supprimerGare(utilisateur, lire("Identifiant : "));
         sortie.println("Gare supprimée.");
+    }
+
+    private void listerTrajets() {
+        if (reseau.listerTrajets().isEmpty()) sortie.println("Aucun trajet.");
+        for (Trajet trajet : reseau.listerTrajets()) sortie.println(trajet.getIdentifiant() + " | " + trajet.getDepart() + " → " + trajet.getArrivee());
+    }
+
+    private void ajouterTrajet() {
+        String id = lire("Identifiant du trajet : ");
+        String depart = lire("Identifiant de la gare de départ : ");
+        String arrivee = lire("Identifiant de la gare d'arrivée : ");
+        reseau.ajouterTrajet(utilisateur, id, depart, arrivee);
+        sortie.println("Trajet ajouté.");
+    }
+
+    private void listerTrains() {
+        if (reseau.listerTrains().isEmpty()) sortie.println("Aucun train.");
+        for (Train train : reseau.listerTrains()) sortie.println(train.getNumero() + " | " + train.getType() + " | " + train.getEtat() + " | " + train.calculerCapacite() + " places");
+    }
+
+    private void ajouterTrain() {
+        String numero = lire("Numéro du train : ");
+        TypeTrain type = switch (lire("Type (1 : TGV, 2 : Intervilles, 3 : régional) : ")) {
+            case "1" -> TypeTrain.TGV;
+            case "2" -> TypeTrain.INTERVILLES;
+            case "3" -> TypeTrain.REGIONAL;
+            default -> throw new IllegalArgumentException("Type invalide.");
+        };
+        int capacite = Integer.parseInt(lire("Nombre de places du wagon de deuxième classe : "));
+        Train train = new Train(numero, type, EtatTrain.EN_SERVICE);
+        train.ajouterWagon(new Wagon(1, ClasseVoyage.DEUXIEME_CLASSE, capacite));
+        reseau.ajouterTrain(utilisateur, train);
+        sortie.println("Train ajouté.");
     }
 
     private Voyage demanderVoyage() {
