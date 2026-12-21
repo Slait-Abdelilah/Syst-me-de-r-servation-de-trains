@@ -26,6 +26,14 @@ public final class TestConsole {
         for (String attendu : new String[] {"Identifiant | Départ", "V1 | Rabat Ville", "Aucun voyage ne correspond", "Erreur :", "Au revoir."}) {
             if (!recherche.contains(attendu)) throw new AssertionError("Recherche : " + attendu + "\n" + recherche);
         }
+        String profil = executer(String.join("\n", "2", "Client", "client@example.test", "client1234",
+                "3", "client@example.test", "client1234", "10", "V1", "2", "V1", "1", "1", "10", "V1",
+                "11", "Nouveau Nom", "nouveau@example.test", "12", "mauvais", "nouveau1234",
+                "12", "client1234", "nouveau1234", "0", "3", "nouveau@example.test", "nouveau1234", "0", "0") + "\n");
+        for (String attendu : new String[] {"Place 1 : libre", "Place 1 : occupée", "Profil modifié.",
+                "Ancien mot de passe incorrect", "Mot de passe modifié.", "Connecté : Nouveau Nom"}) {
+            if (!profil.contains(attendu)) throw new AssertionError("Profil et plan : " + attendu + "\n" + profil);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 

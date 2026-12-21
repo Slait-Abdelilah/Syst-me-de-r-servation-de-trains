@@ -156,6 +156,20 @@ public final class ReservationService {
 
     public synchronized List<Reservation> getReservations() { return List.copyOf(reservations); }
 
+    /** Instantané des places occupées, après expiration des réservations en attente. */
+    public synchronized List<Integer> placesOccupees(Voyage voyage, int numeroWagon) {
+        if (voyage == null || voyage.getTrain().trouverWagon(numeroWagon) == null) {
+            throw new IllegalArgumentException("Voyage ou wagon introuvable.");
+        }
+        expirer();
+        Wagon wagon = voyage.getTrain().trouverWagon(numeroWagon);
+        List<Integer> resultat = new ArrayList<>();
+        for (int place = 1; place <= wagon.getCapacite(); place++) {
+            if (occupee(voyage, numeroWagon, place, null)) resultat.add(place);
+        }
+        return List.copyOf(resultat);
+    }
+
     private void verifierProprietaire(String clientId, Reservation reservation) {
         if (clientId == null || reservation == null || !reservations.contains(reservation) || !clientId.equals(reservation.getClientId())) {
             throw new SecurityException("Cette réservation ne vous appartient pas.");

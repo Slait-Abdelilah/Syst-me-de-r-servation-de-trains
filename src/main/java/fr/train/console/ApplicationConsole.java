@@ -57,7 +57,7 @@ public final class ApplicationConsole {
         try {
             while (true) {
                 if (utilisateur == null) {
-                    sortie.println("\n1. Voyages  2. Inscription  3. Connexion  4. Rechercher  0. Quitter");
+                    sortie.println("\n1. Voyages  2. Inscription  3. Connexion  4. Rechercher  5. Plan des places  0. Quitter");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) break;
                     essayer(() -> {
@@ -66,11 +66,12 @@ public final class ApplicationConsole {
                             case "2" -> inscription();
                             case "3" -> connexion();
                             case "4" -> rechercherVoyages();
+                            case "5" -> afficherPlan();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
                 } else if (utilisateur.getRole() == Role.CLIENT) {
-                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Réserver  3. Mes réservations  4. Payer  5. Billet  6. Annuler  7. Rechercher  8. Modifier une place  9. Exporter un billet  10. Plan des places  11. Modifier mon profil  12. Modifier mon mot de passe  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -84,6 +85,9 @@ public final class ApplicationConsole {
                             case "7" -> rechercherVoyages();
                             case "8" -> modifierReservation();
                             case "9" -> exporterBillet();
+                            case "10" -> afficherPlan();
+                            case "11" -> modifierProfil();
+                            case "12" -> modifierMotDePasse();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -177,10 +181,45 @@ public final class ApplicationConsole {
 
     private String facultatif(String valeur) { return valeur.isEmpty() ? null : valeur; }
 
-    private void reserver() {
+    private Voyage demanderVoyage() {
         String id = lire("Identifiant du voyage : ");
-        Voyage voyage = voyages.lister().stream().filter(v -> v.getIdentifiant().equals(id)).findFirst()
+        return voyages.lister().stream().filter(v -> v.getIdentifiant().equals(id) && !v.estAnnule()).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Voyage introuvable."));
+    }
+
+    private void afficherPlan() {
+        Voyage voyage = demanderVoyage();
+        for (Wagon wagon : voyage.getTrain().getWagons()) {
+            List<Integer> occupees = reservations.placesOccupees(voyage, wagon.getNumero());
+            sortie.println("Wagon " + wagon.getNumero() + " | " + wagon.getClasse());
+            for (int place = 1; place <= wagon.getCapacite(); place++) {
+                sortie.println("Place " + place + " : " + (occupees.contains(place) ? "occupée" : "libre"));
+            }
+        }
+    }
+
+    private void modifierProfil() {
+        String nom = lire("Nouveau nom : ");
+        String email = lire("Nouvel e-mail : ");
+        comptes.modifierProfil(utilisateur, nom, email);
+        sortie.println("Profil modifié.");
+    }
+
+    private void modifierMotDePasse() {
+        char[] ancien = lire("Ancien mot de passe : ").toCharArray();
+        char[] nouveau = null;
+        try {
+            nouveau = lire("Nouveau mot de passe : ").toCharArray();
+            comptes.modifierMotDePasse(utilisateur, ancien, nouveau);
+        } finally {
+            java.util.Arrays.fill(ancien, '\0');
+            if (nouveau != null) java.util.Arrays.fill(nouveau, '\0');
+        }
+        sortie.println("Mot de passe modifié.");
+    }
+
+    private void reserver() {
+        Voyage voyage = demanderVoyage();
         int wagon = Integer.parseInt(lire("Numéro du wagon : "));
         int place = Integer.parseInt(lire("Numéro de place : "));
         Reservation r = reservations.reserver(utilisateur.getIdentifiant(), voyage, wagon, place);

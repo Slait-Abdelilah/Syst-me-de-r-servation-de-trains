@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
 
 /** Tests autonomes : une erreur provoque un code de sortie non nul. */
 public class TestReservations {
@@ -30,6 +31,9 @@ public class TestReservations {
         ReservationService service = new ReservationService(horloge, Duration.ofMinutes(15));
         Reservation premiere = service.reserver("client1", voyage, 2, 1);
         Reservation autre = service.reserver("client2", voyage, 2, 2);
+        verifier(service.placesOccupees(voyage, 2).equals(List.of(1, 2)), "Plan des places occupées");
+        verifier(service.placesOccupees(voyage, 1).isEmpty(), "Plan d'un wagon libre");
+        echecAttendu(IllegalArgumentException.class, () -> service.placesOccupees(voyage, 99));
         echecAttendu(IllegalStateException.class, () -> service.reserver("client2", voyage, 2, 1));
         echecAttendu(IllegalStateException.class, () -> service.modifier("client1", premiere, 2, 2));
         verifier(premiere.getNumeroPlace() == 1, "La place initiale doit être conservée");
@@ -38,6 +42,10 @@ public class TestReservations {
         echecAttendu(IllegalStateException.class, () -> service.annuler("client2", autre));
         service.modifier("client1", premiere, 2, 2);
         verifier(premiere.getNumeroPlace() == 2, "Modification incorrecte");
+        verifier(service.placesOccupees(voyage, 2).equals(List.of(2)), "Plan après annulation et modification");
+        Voyage autreVoyage = new Voyage("V102", train, LocalDateTime.of(2030, 1, 3, 8, 0),
+                LocalDateTime.of(2030, 1, 3, 10, 0), new BigDecimal("150"), new BigDecimal("120"));
+        verifier(service.placesOccupees(autreVoyage, 2).isEmpty(), "La disponibilité dépend du voyage");
 
         ReservationService concurrent = new ReservationService(horloge, Duration.ofMinutes(15));
         CountDownLatch depart = new CountDownLatch(1);

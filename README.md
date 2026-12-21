@@ -23,6 +23,8 @@ java -cp out fr.train.console.ApplicationConsole
 
 Le compte administrateur fictif est `admin@example.test`, mot de passe `demo1234`. Créez un compte client depuis le menu pour réserver. La recherche accepte des filtres facultatifs ; choisissez une classe pour filtrer ou trier par prix. Les billets confirmés peuvent être exportés en TXT. Une réservation payée peut changer de place seulement si son tarif reste identique. Les paiements sont toujours simulés et acceptés ; aucune donnée ne survit à la fermeture. La console ne couvre pas encore toutes les fonctions demandées, notamment la gestion du réseau.
 
+Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
+
 Pour la démonstration indépendante de concurrence :
 
 ```powershell
