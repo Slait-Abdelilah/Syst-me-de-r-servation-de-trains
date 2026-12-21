@@ -34,6 +34,11 @@ public final class TestConsole {
                 "Ancien mot de passe incorrect", "Mot de passe modifié.", "Connecté : Nouveau Nom"}) {
             if (!profil.contains(attendu)) throw new AssertionError("Profil et plan : " + attendu + "\n" + profil);
         }
+        String gares = executer(String.join("\n", "3", "admin@example.test", "demo1234", "4", "K", "Kenitra", "Kenitra", "Centre",
+                "5", "K", "Kenitra Ville", "Kenitra", "Gare", "3", "Kenitra", "6", "RAB", "6", "K", "3", "Kenitra", "0", "0") + "\n");
+        for (String attendu : new String[] {"Gare ajoutée.", "Gare modifiée.", "K | Kenitra Ville", "utilisée par un trajet", "Gare supprimée.", "Aucune gare trouvée."}) {
+            if (!gares.contains(attendu)) throw new AssertionError("Gares : " + attendu + "\n" + gares);
+        }
         System.out.println("Tests de la console : réussis.");
     }
 

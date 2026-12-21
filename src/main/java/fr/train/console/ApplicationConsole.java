@@ -92,7 +92,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -100,6 +100,10 @@ public final class ApplicationConsole {
                             case "1" -> afficherVoyages();
                             case "2" -> sortie.print(new StatistiqueService().rapport(comptes, utilisateur,
                                     reseau.listerTrains(), voyages.lister(), reservations.getReservations(), paiements.lister()));
+                            case "3" -> listerGares();
+                            case "4" -> ajouterGare();
+                            case "5" -> modifierGare();
+                            case "6" -> supprimerGare();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -180,6 +184,35 @@ public final class ApplicationConsole {
     }
 
     private String facultatif(String valeur) { return valeur.isEmpty() ? null : valeur; }
+
+    private void listerGares() {
+        List<Gare> gares = reseau.rechercherGares(lire("Recherche par identifiant, nom ou ville (vide : toutes) : "));
+        if (gares.isEmpty()) sortie.println("Aucune gare trouvée.");
+        for (Gare gare : gares) sortie.println(gare.getIdentifiant() + " | " + gare.getNom() + " | " + gare.getVille() + " | " + gare.getAdresse());
+    }
+
+    private void ajouterGare() {
+        String id = lire("Identifiant : ");
+        String nom = lire("Nom : ");
+        String ville = lire("Ville : ");
+        String adresse = lire("Adresse : ");
+        reseau.ajouterGare(utilisateur, new Gare(id, nom, ville, adresse));
+        sortie.println("Gare ajoutée.");
+    }
+
+    private void modifierGare() {
+        String id = lire("Identifiant : ");
+        String nom = lire("Nouveau nom : ");
+        String ville = lire("Nouvelle ville : ");
+        String adresse = lire("Nouvelle adresse : ");
+        reseau.modifierGare(utilisateur, id, nom, ville, adresse);
+        sortie.println("Gare modifiée.");
+    }
+
+    private void supprimerGare() {
+        reseau.supprimerGare(utilisateur, lire("Identifiant : "));
+        sortie.println("Gare supprimée.");
+    }
 
     private Voyage demanderVoyage() {
         String id = lire("Identifiant du voyage : ");
