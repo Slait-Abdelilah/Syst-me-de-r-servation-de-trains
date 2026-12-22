@@ -79,6 +79,12 @@ public final class TestConsole {
         for (String attendu : new String[] {"Wagon ajouté.", "TGV1 | TGV | EN_SERVICE | 38 places", "numéro déjà utilisé"}) {
             if (!wagon.contains(attendu)) throw new AssertionError("Wagon : " + attendu + "\n" + wagon);
         }
+        String etatTrain = executer(String.join("\n", "3", "admin@example.test", "demo1234", "16", "TGV1", "2",
+                "9", "11", "V2", "RT", "TGV1", "2030-01-03T09:00", "2030-01-03T11:00", "150", "100",
+                "16", "TGV1", "1", "0", "0") + "\n");
+        for (String attendu : new String[] {"État du train modifié.", "TGV1 | TGV | EN_MAINTENANCE", "Train indisponible."}) {
+            if (!etatTrain.contains(attendu)) throw new AssertionError("État du train : " + attendu + "\n" + etatTrain);
+        }
         Path dossier = Files.createTempDirectory("rapport-console-");
         Path rapport = dossier.resolve("rapport.txt");
         try {

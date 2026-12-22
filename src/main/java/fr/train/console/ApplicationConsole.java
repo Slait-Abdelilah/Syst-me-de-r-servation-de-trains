@@ -97,7 +97,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  13. Comptes  14. Désactiver un compte  15. Ajouter un wagon  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  13. Comptes  14. Désactiver un compte  15. Ajouter un wagon  16. Modifier l'état d'un train  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -118,6 +118,7 @@ public final class ApplicationConsole {
                             case "13" -> listerComptes();
                             case "14" -> desactiverCompte();
                             case "15" -> ajouterWagon();
+                            case "16" -> modifierEtatTrain();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -260,6 +261,18 @@ public final class ApplicationConsole {
     private void listerTrains() {
         if (reseau.listerTrains().isEmpty()) sortie.println("Aucun train.");
         for (Train train : reseau.listerTrains()) sortie.println(train.getNumero() + " | " + train.getType() + " | " + train.getEtat() + " | " + train.calculerCapacite() + " places");
+    }
+
+    private void modifierEtatTrain() {
+        String numero = lire("Numéro du train : ");
+        EtatTrain etat = switch (lire("État (1 : en service, 2 : maintenance, 3 : hors service) : ")) {
+            case "1" -> EtatTrain.EN_SERVICE;
+            case "2" -> EtatTrain.EN_MAINTENANCE;
+            case "3" -> EtatTrain.HORS_SERVICE;
+            default -> throw new IllegalArgumentException("État invalide.");
+        };
+        reseau.modifierEtatTrain(utilisateur, numero, etat);
+        sortie.println("État du train modifié.");
     }
 
     private void ajouterWagon() {

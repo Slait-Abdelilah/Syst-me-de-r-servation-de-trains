@@ -5,6 +5,7 @@ import fr.train.model.Trajet;
 import fr.train.model.Train;
 import fr.train.model.Utilisateur;
 import fr.train.model.Wagon;
+import fr.train.model.EtatTrain;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -77,6 +78,14 @@ public final class ReseauService {
         Train train = trains.stream().filter(t -> t.getNumero().equals(numeroTrain)).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Train introuvable."));
         train.ajouterWagon(wagon);
+    }
+
+    public synchronized void modifierEtatTrain(Utilisateur admin, String numeroTrain, EtatTrain etat) {
+        comptes.verifierAdministrateur(admin);
+        Objects.requireNonNull(etat, "État obligatoire.");
+        Train train = trains.stream().filter(t -> t.getNumero().equals(numeroTrain)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Train introuvable."));
+        train.setEtat(etat);
     }
 
     public synchronized List<Trajet> listerTrajets() { return List.copyOf(trajets); }

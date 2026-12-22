@@ -29,6 +29,7 @@ Depuis son menu, l'administrateur peut aussi exporter le rapport de statistiques
 
 L'administrateur peut consulter les comptes et désactiver un compte par son adresse e-mail. Un compte désactivé ne peut plus se connecter.
 Il peut ajouter des wagons aux trains existants, en indiquant leur numéro, classe et capacité ; les voyages utilisant ce train voient sa capacité actualisée.
+Il peut aussi modifier l'état d'un train. Un train indisponible ne peut pas être affecté à un nouveau voyage ; les voyages déjà programmés ne sont pas modifiés automatiquement.
 
 Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
 

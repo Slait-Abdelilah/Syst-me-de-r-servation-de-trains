@@ -39,6 +39,16 @@ public final class TestReseau {
         reseau.ajouterWagon(admin, "T1", wagon);
         echec(IllegalArgumentException.class, () -> reseau.ajouterWagon(admin, "T1", wagon));
         if (train.calculerCapacite() != 10) throw new AssertionError("Capacité après ajout");
+        echec(SecurityException.class, () -> reseau.modifierEtatTrain(client, "T1", EtatTrain.EN_MAINTENANCE));
+        echec(IllegalArgumentException.class, () -> reseau.modifierEtatTrain(admin, "absent", EtatTrain.EN_MAINTENANCE));
+        reseau.modifierEtatTrain(admin, "T1", EtatTrain.EN_MAINTENANCE);
+        if (train.getEtat() != EtatTrain.EN_MAINTENANCE) throw new AssertionError("État du train");
+        VoyageService voyages = new VoyageService(comptes);
+        java.time.LocalDateTime depart = java.time.LocalDateTime.of(2030, 1, 1, 10, 0);
+        Voyage voyage = new Voyage("V", trajet, train, depart, depart.plusHours(1), java.math.BigDecimal.TEN, java.math.BigDecimal.TEN);
+        echec(IllegalArgumentException.class, () -> voyages.programmer(admin, voyage));
+        reseau.modifierEtatTrain(admin, "T1", EtatTrain.EN_SERVICE);
+        voyages.programmer(admin, voyage);
         if (!reseau.listerTrains().equals(List.of(train)) || !reseau.listerTrajets().equals(List.of(trajet))) throw new AssertionError("Listes");
         echec(UnsupportedOperationException.class, () -> reseau.listerTrains().clear());
         System.out.println("Tests du réseau : réussis.");
