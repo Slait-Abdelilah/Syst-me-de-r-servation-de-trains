@@ -66,6 +66,14 @@ public final class TestConsole {
                 "Aucune inscription en liste d'attente.", "Inscription en attente introuvable."}) {
             if (!file.contains(attendu)) throw new AssertionError("Gestion de l'attente : " + attendu + "\n" + file);
         }
+        String comptes = executer(String.join("\n", "2", "Client", "client@example.test", "client1234",
+                "3", "admin@example.test", "demo1234", "13", "14", "admin@example.test", "14",
+                "client@example.test", "13", "0", "3", "client@example.test", "client1234", "0") + "\n");
+        for (String attendu : new String[] {"client@example.test | Client | CLIENT | ACTIF",
+                "Impossible de désactiver son propre compte", "Compte désactivé.",
+                "client@example.test | Client | CLIENT | DÉSACTIVÉ", "compte désactivé"}) {
+            if (!comptes.contains(attendu)) throw new AssertionError("Comptes : " + attendu + "\n" + comptes);
+        }
         Path dossier = Files.createTempDirectory("rapport-console-");
         Path rapport = dossier.resolve("rapport.txt");
         try {

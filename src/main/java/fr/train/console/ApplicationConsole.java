@@ -97,7 +97,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  13. Comptes  14. Désactiver un compte  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -115,6 +115,8 @@ public final class ApplicationConsole {
                             case "10" -> ajouterTrain();
                             case "11" -> programmerVoyage();
                             case "12" -> exporterRapport();
+                            case "13" -> listerComptes();
+                            case "14" -> desactiverCompte();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -124,6 +126,22 @@ public final class ApplicationConsole {
             sortie.println("\nFin de la saisie.");
         }
         sortie.println("Au revoir.");
+    }
+
+    private void listerComptes() {
+        comptes.verifierAdministrateur(utilisateur);
+        for (Utilisateur compte : comptes.lister()) {
+            sortie.println(compte.getEmail() + " | " + compte.getNom() + " | " + compte.getRole()
+                    + " | " + (compte.estActif() ? "ACTIF" : "DÉSACTIVÉ"));
+        }
+    }
+
+    private void desactiverCompte() {
+        String email = lire("E-mail du compte : ");
+        Utilisateur cible = comptes.lister().stream().filter(c -> c.getEmail().equalsIgnoreCase(email))
+                .findFirst().orElseThrow(() -> new IllegalArgumentException("Compte introuvable."));
+        comptes.desactiver(utilisateur, cible);
+        sortie.println("Compte désactivé.");
     }
 
     private void inscription() {

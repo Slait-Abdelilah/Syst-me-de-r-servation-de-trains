@@ -27,6 +27,8 @@ L'administrateur peut gérer les gares, ajouter des trajets et des trains, puis 
 
 Depuis son menu, l'administrateur peut aussi exporter le rapport de statistiques en fichier TXT UTF-8. Le chemin choisi remplace le fichier s'il existe déjà ; les dossiers nécessaires sont créés automatiquement.
 
+L'administrateur peut consulter les comptes et désactiver un compte par son adresse e-mail. Un compte désactivé ne peut plus se connecter.
+
 Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
 
 Pour la démonstration indépendante de concurrence :
