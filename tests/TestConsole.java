@@ -6,9 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public final class TestConsole {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         String saisie = String.join("\n", "invalide", "1", "2", "Client", "client@example.test", "client1234",
                 "3", "client@example.test", "client1234", "2", "V1", "texte", "2", "V1", "1", "1",
                 "3", "0", "3", "admin@example.test", "demo1234", "2", "0", "0") + "\n";
@@ -63,6 +65,23 @@ public final class TestConsole {
         for (String attendu : new String[] {"Voyage V1 | DEUXIEME_CLASSE", "Inscription en liste d'attente supprimée.",
                 "Aucune inscription en liste d'attente.", "Inscription en attente introuvable."}) {
             if (!file.contains(attendu)) throw new AssertionError("Gestion de l'attente : " + attendu + "\n" + file);
+        }
+        Path dossier = Files.createTempDirectory("rapport-console-");
+        Path rapport = dossier.resolve("rapport.txt");
+        try {
+            String export = executer(String.join("\n", "3", "admin@example.test", "demo1234",
+                    "12", "", "12", dossier.toString(),
+                    "12", rapport.toString(), "0", "0") + "\n");
+            for (String attendu : new String[] {"Chemin obligatoire", "Erreur d'export", "Rapport exporté."}) {
+                if (!export.contains(attendu)) throw new AssertionError("Export : " + attendu + "\n" + export);
+            }
+            String contenu = Files.readString(rapport, StandardCharsets.UTF_8);
+            if (!contenu.contains("Rapport des statistiques") || !contenu.contains("Voyages : 1")) {
+                throw new AssertionError("Contenu du rapport : " + contenu);
+            }
+        } finally {
+            Files.deleteIfExists(rapport);
+            Files.deleteIfExists(dossier);
         }
         System.out.println("Tests de la console : réussis.");
     }

@@ -29,3 +29,5 @@ Les tests vérifient aussi le plan des places avant et après réservation, annu
 La console est également testée pour la gestion des gares, trajets et trains, la programmation d'un voyage et les conflits d'horaires, ainsi que l'inscription en liste d'attente pour une classe complète. Le service de paiement est testé séparément pour les refus et les remboursements ; ces opérations ne sont pas encore couvertes de bout en bout depuis la console.
 
 La consultation et le retrait des inscriptions en attente sont testés au niveau du service et de la console : absence d'inscription, retrait répété, séparation des listes et conservation de l'ordre FIFO des autres clients.
+
+La console teste également l'export du rapport administrateur : chemin vide, erreur d'écriture et contenu du fichier UTF-8 généré.

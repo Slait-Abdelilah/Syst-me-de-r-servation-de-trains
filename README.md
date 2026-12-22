@@ -25,6 +25,8 @@ Le compte administrateur fictif est `admin@example.test`, mot de passe `demo1234
 
 L'administrateur peut gérer les gares, ajouter des trajets et des trains, puis programmer des voyages. Le client peut rejoindre la liste d'attente pour une classe complète, consulter ses inscriptions et s'en retirer, consulter ses paiements et simuler un remboursement. Ces fonctions restent limitées au fonctionnement en mémoire ; la persistance et certaines fonctions administrateur restent à développer.
 
+Depuis son menu, l'administrateur peut aussi exporter le rapport de statistiques en fichier TXT UTF-8. Le chemin choisi remplace le fichier s'il existe déjà ; les dossiers nécessaires sont créés automatiquement.
+
 Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
 
 Pour la démonstration indépendante de concurrence :

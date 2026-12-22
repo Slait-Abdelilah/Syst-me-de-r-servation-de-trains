@@ -97,7 +97,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -114,6 +114,7 @@ public final class ApplicationConsole {
                             case "9" -> listerTrains();
                             case "10" -> ajouterTrain();
                             case "11" -> programmerVoyage();
+                            case "12" -> exporterRapport();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -406,6 +407,18 @@ public final class ApplicationConsole {
         int place = Integer.parseInt(lire("Nouveau numéro de place : "));
         reservations.modifier(utilisateur.getIdentifiant(), reservation, wagon, place);
         sortie.println("Place modifiée.");
+    }
+    private void exporterRapport() {
+        String nomFichier = lire("Chemin du fichier TXT : ");
+        if (nomFichier.isBlank()) throw new IllegalArgumentException("Chemin obligatoire.");
+        try {
+            new StatistiqueService().exporter(comptes, utilisateur, reseau.listerTrains(), voyages.lister(),
+                    reservations.getReservations(), paiements.lister(), Path.of(nomFichier));
+        } catch (IOException erreur) {
+            sortie.println("Erreur d'export : " + erreur.getMessage());
+            return;
+        }
+        sortie.println("Rapport exporté.");
     }
     private void exporterBillet() {
         Reservation reservation = demanderReservation();
