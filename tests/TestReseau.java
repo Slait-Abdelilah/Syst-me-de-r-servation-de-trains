@@ -33,6 +33,12 @@ public final class TestReseau {
         echec(SecurityException.class, () -> reseau.ajouterTrain(client, train));
         reseau.ajouterTrain(admin, train);
         echec(IllegalArgumentException.class, () -> reseau.ajouterTrain(admin, new Train("T1")));
+        Wagon wagon = new Wagon(1, ClasseVoyage.PREMIERE_CLASSE, 10);
+        echec(SecurityException.class, () -> reseau.ajouterWagon(client, "T1", wagon));
+        echec(IllegalArgumentException.class, () -> reseau.ajouterWagon(admin, "absent", wagon));
+        reseau.ajouterWagon(admin, "T1", wagon);
+        echec(IllegalArgumentException.class, () -> reseau.ajouterWagon(admin, "T1", wagon));
+        if (train.calculerCapacite() != 10) throw new AssertionError("Capacité après ajout");
         if (!reseau.listerTrains().equals(List.of(train)) || !reseau.listerTrajets().equals(List.of(trajet))) throw new AssertionError("Listes");
         echec(UnsupportedOperationException.class, () -> reseau.listerTrains().clear());
         System.out.println("Tests du réseau : réussis.");

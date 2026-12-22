@@ -4,6 +4,7 @@ import fr.train.model.Gare;
 import fr.train.model.Trajet;
 import fr.train.model.Train;
 import fr.train.model.Utilisateur;
+import fr.train.model.Wagon;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -69,6 +70,13 @@ public final class ReseauService {
             throw new IllegalArgumentException("Numéro de train déjà utilisé.");
         }
         trains.add(train);
+    }
+
+    public synchronized void ajouterWagon(Utilisateur admin, String numeroTrain, Wagon wagon) {
+        comptes.verifierAdministrateur(admin);
+        Train train = trains.stream().filter(t -> t.getNumero().equals(numeroTrain)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Train introuvable."));
+        train.ajouterWagon(wagon);
     }
 
     public synchronized List<Trajet> listerTrajets() { return List.copyOf(trajets); }

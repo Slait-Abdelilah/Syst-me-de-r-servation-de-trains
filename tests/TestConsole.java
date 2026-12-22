@@ -74,6 +74,11 @@ public final class TestConsole {
                 "client@example.test | Client | CLIENT | DÉSACTIVÉ", "compte désactivé"}) {
             if (!comptes.contains(attendu)) throw new AssertionError("Comptes : " + attendu + "\n" + comptes);
         }
+        String wagon = executer(String.join("\n", "3", "admin@example.test", "demo1234",
+                "15", "TGV1", "3", "1", "8", "9", "15", "TGV1", "3", "1", "8", "0", "0") + "\n");
+        for (String attendu : new String[] {"Wagon ajouté.", "TGV1 | TGV | EN_SERVICE | 38 places", "numéro déjà utilisé"}) {
+            if (!wagon.contains(attendu)) throw new AssertionError("Wagon : " + attendu + "\n" + wagon);
+        }
         Path dossier = Files.createTempDirectory("rapport-console-");
         Path rapport = dossier.resolve("rapport.txt");
         try {

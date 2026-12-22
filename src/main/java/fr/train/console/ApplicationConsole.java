@@ -97,7 +97,7 @@ public final class ApplicationConsole {
                         }
                     });
                 } else {
-                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  13. Comptes  14. Désactiver un compte  0. Déconnexion");
+                    sortie.println("\n1. Voyages  2. Rapport  3. Gares  4. Ajouter une gare  5. Modifier une gare  6. Supprimer une gare  7. Trajets  8. Ajouter un trajet  9. Trains  10. Ajouter un train  11. Programmer un voyage  12. Exporter le rapport  13. Comptes  14. Désactiver un compte  15. Ajouter un wagon  0. Déconnexion");
                     String choix = lire("Choix : ");
                     if (choix.equals("0")) { utilisateur = null; continue; }
                     essayer(() -> {
@@ -117,6 +117,7 @@ public final class ApplicationConsole {
                             case "12" -> exporterRapport();
                             case "13" -> listerComptes();
                             case "14" -> desactiverCompte();
+                            case "15" -> ajouterWagon();
                             default -> sortie.println("Choix invalide.");
                         }
                     });
@@ -259,6 +260,19 @@ public final class ApplicationConsole {
     private void listerTrains() {
         if (reseau.listerTrains().isEmpty()) sortie.println("Aucun train.");
         for (Train train : reseau.listerTrains()) sortie.println(train.getNumero() + " | " + train.getType() + " | " + train.getEtat() + " | " + train.calculerCapacite() + " places");
+    }
+
+    private void ajouterWagon() {
+        String train = lire("Numéro du train : ");
+        int numero = Integer.parseInt(lire("Numéro du wagon : "));
+        ClasseVoyage classe = switch (lire("Classe (1 : première, 2 : deuxième) : ")) {
+            case "1" -> ClasseVoyage.PREMIERE_CLASSE;
+            case "2" -> ClasseVoyage.DEUXIEME_CLASSE;
+            default -> throw new IllegalArgumentException("Classe invalide.");
+        };
+        int capacite = Integer.parseInt(lire("Nombre de places : "));
+        reseau.ajouterWagon(utilisateur, train, new Wagon(numero, classe, capacite));
+        sortie.println("Wagon ajouté.");
     }
 
     private void ajouterTrain() {
