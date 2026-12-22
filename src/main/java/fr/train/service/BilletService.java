@@ -19,6 +19,7 @@ public final class BilletService {
         if (trajet == null) throw new IllegalStateException("Le trajet de ce voyage est absent.");
         Wagon wagon = voyage.getTrain().trouverWagon(reservation.getNumeroWagon());
         return "Billet : " + reservation.getReference() + "\nVoyageur : " + nomVoyageur
+                + "\nVoyage : " + voyage.getIdentifiant()
                 + "\nTrain : " + voyage.getTrain().getNumero()
                 + "\nDépart : " + trajet.getDepart() + " " + voyage.getDepart()
                 + "\nArrivée : " + trajet.getArrivee() + " " + voyage.getArrivee()

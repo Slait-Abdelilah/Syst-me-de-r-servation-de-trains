@@ -398,7 +398,9 @@ public final class ApplicationConsole {
                 .filter(r -> r.getClientId().equals(utilisateur.getIdentifiant())).toList();
         if (liste.isEmpty()) sortie.println("Aucune réservation.");
         for (Reservation r : liste) sortie.println(r.getReference() + " | " + r.getVoyage().getIdentifiant()
-                + " | wagon " + r.getNumeroWagon() + " place " + r.getNumeroPlace() + " | " + r.getStatut());
+                + " | wagon " + r.getNumeroWagon() + " place " + r.getNumeroPlace() + " | " + r.getStatut()
+                + " | " + r.getPrix() + " MAD" + (r.getStatut() == StatutReservation.EN_ATTENTE
+                ? " | échéance " + r.getEcheance() : ""));
     }
 
     private Reservation demanderReservation() {

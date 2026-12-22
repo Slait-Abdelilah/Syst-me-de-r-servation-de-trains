@@ -10,7 +10,7 @@ Les suites `TestUtilisateurs`, `TestVoyages`, `TestFichiers`, `TestPaiements` et
 
 ## Non encore exécuté
 
-La persistance intégrée des objets et le rechargement après redémarrage, les billets et certains scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
+La persistance intégrée des objets et le rechargement après redémarrage ainsi que certains scénarios de bout en bout ne sont pas encore testés. L'exécution ci-dessus ne valide pas l'application complète.
 
 ## Statistiques
 
@@ -31,3 +31,5 @@ La console est également testée pour la gestion des gares, trajets et trains, 
 La consultation et le retrait des inscriptions en attente sont testés au niveau du service et de la console : absence d'inscription, retrait répété, séparation des listes et conservation de l'ordre FIFO des autres clients.
 
 La console teste également l'export du rapport administrateur : chemin vide, erreur d'écriture et contenu du fichier UTF-8 généré.
+
+La suite `TestBillets` vérifie l'accès au billet confirmé, le refus pour un autre client ou une réservation non confirmée, son contenu et son export UTF-8.

@@ -12,7 +12,7 @@ Depuis la racine du projet avec un JDK 21 installé :
 New-Item -ItemType Directory -Force out | Out-Null
 $sources = @(Get-ChildItem src\main\java, tests -Filter *.java -Recurse | ForEach-Object { $_.FullName })
 javac -encoding UTF-8 -d out $sources
-foreach ($test in @('TestReservations', 'TestUtilisateurs', 'TestVoyages', 'TestFichiers', 'TestPaiements', 'TestAttente', 'TestStatistiques', 'TestReseau', 'TestConsole')) { java -cp out $test }
+foreach ($test in @('TestReservations', 'TestUtilisateurs', 'TestVoyages', 'TestFichiers', 'TestPaiements', 'TestBillets', 'TestAttente', 'TestStatistiques', 'TestReseau', 'TestConsole')) { java -cp out $test }
 ```
 
 Pour lancer la console de démonstration après compilation :
@@ -30,6 +30,7 @@ Depuis son menu, l'administrateur peut aussi exporter le rapport de statistiques
 L'administrateur peut consulter les comptes et désactiver un compte par son adresse e-mail. Un compte désactivé ne peut plus se connecter.
 Il peut ajouter des wagons aux trains existants, en indiquant leur numéro, classe et capacité ; les voyages utilisant ce train voient sa capacité actualisée.
 Il peut aussi modifier l'état d'un train. Un train indisponible ne peut pas être affecté à un nouveau voyage ; les voyages déjà programmés ne sont pas modifiés automatiquement.
+La liste des réservations affiche le prix et, pour une réservation en attente, son échéance. Le billet confirmé indique l'identifiant du voyage.
 
 Le plan affiche les places libres et occupées pour un voyage, après vérification des expirations. Un client connecté peut modifier son nom, son adresse e-mail et son mot de passe. Les disponibilités sont un instantané et peuvent changer avant la réservation.
 
